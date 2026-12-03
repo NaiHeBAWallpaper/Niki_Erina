@@ -318,28 +318,28 @@ const EYE_ANGLE = 70 * Math.PI / 180;
 function trackMouse() {
 	let adjX = (mousePos.x / canvas.width) - 0.5;
 	let adjY = (mousePos.y / canvas.height) - 0.5;
-
-	const cos = Math.cos(EYE_ANGLE);
-	const sin = Math.sin(EYE_ANGLE);
-
-	// 旋转后的坐标
-	const rotX = adjX * cos + adjY * sin;
-	const rotY = -adjX * sin + adjY * cos;
-
-	TEye.y -= Math.sign(rotX) * EYE_STEP;
-	TEye.x -= Math.sign(rotY) * EYE_STEP;
-
-	TEye.y = clamp(
-		TEye.y,
-		EPointY - Math.abs(rotX) * EYE_CLAMP_X,
-		EPointY + Math.abs(rotX) * EYE_CLAMP_X
-	);
-
-	TEye.x = clamp(
-		TEye.x,
-		EPointX - Math.abs(rotY) * EYE_CLAMP_Y,
-		EPointX + Math.abs(rotY) * EYE_CLAMP_Y
-	);
+	let worldDx = adjX * EYE_CLAMP_X;
+	let worldDy = -adjY * EYE_CLAMP_Y;
+	let parent = TEye.parent;
+	let targetX = EPointX;
+	let targetY = EPointY;
+	if (parent) {
+		let det = parent.a * parent.d - parent.b * parent.c;
+		if (Math.abs(det) > 1e-6) {
+			targetX = EPointX + (parent.d * worldDx - parent.b * worldDy) / det;
+			targetY = EPointY + (-parent.c * worldDx + parent.a * worldDy) / det;
+		}
+	}
+	let dx = targetX - TEye.x;
+	let dy = targetY - TEye.y;
+	let dist = Math.hypot(dx, dy);
+	if (dist <= EYE_STEP) {
+		TEye.x = targetX;
+		TEye.y = targetY;
+	} else {
+		TEye.x += (dx / dist) * EYE_STEP;
+		TEye.y += (dy / dist) * EYE_STEP;
+	}
 }
 
 function untrackMouse() {
