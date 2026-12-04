@@ -1,3 +1,5 @@
+![Niki Erina wallpaper preview](assets/loading.jpg)
+
 # Niki Erina
 
 A Blue Archive web wallpaper for Wallpaper Engine.
